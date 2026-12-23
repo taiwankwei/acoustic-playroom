@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隔音牆 3D 互動教室</title>
+<meta name="description" content="隔音牆教學用的 3D 互動模擬。拖拉牆高、位置與長度，即時看到聲音繞過牆頂後各樓層的分貝變化，並可試聽有牆與沒牆的差別、挑戰三個任務。">
+<meta property="og:image" content="https://taiwankwei.github.io/acoustic-playroom/img/noise-barrier.jpg">
+<style>
+:root{color-scheme:light;--ink:#17252b;--mut:#51636b;--line:#cfd8d6;--bg:#f7f8f4;--pan:#fff;--acc:#d9480f;--deep:#12444f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100%}
+#stage{position:relative;overflow:hidden;background:#cfe3e8;height:100%}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+header{position:absolute;left:24px;top:18px;pointer-events:none;max-width:60%}
+h1{font-size:32px;line-height:1.1;margin:0;color:var(--deep)}
+header p{margin:6px 0 0;color:#2b4a52}
+.fl{position:absolute;transform:translate(0,-50%);border:0;border-radius:5px;padding:1px 8px;font:700 14px/1.6 inherit;font-family:inherit;color:#10201f;cursor:pointer;white-space:nowrap}
+[hidden]{display:none!important}.fl.on{z-index:2;outline:3px solid var(--ink)}
+.tag{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:#fff;border-radius:5px;padding:2px 8px;font-size:14px;pointer-events:none;white-space:nowrap}
+#scale{position:absolute;left:24px;bottom:18px;background:#fffffff0;border-radius:8px;padding:8px 12px;font-size:14px;width:270px}
+#scale i{display:block;height:10px;border-radius:5px;margin:4px 0}
+#scale div{display:flex;justify-content:space-between}
+#views{position:absolute;right:16px;bottom:18px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+aside{overflow-y:auto;background:var(--pan);padding:20px 22px 40px;border-left:1px solid var(--line)}
+.read{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.read b{display:block;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.read span{font-size:14px;color:var(--mut)}
+.read .hi b{color:var(--acc)}
+#say{background:#e4eeec;border-radius:8px;padding:10px 12px;margin:0 0 16px}
+label.r{display:block;margin:0 0 10px}
+label.r span{display:flex;justify-content:space-between}
+label.r b{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:0}
+.seg{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+button{font:inherit;min-height:44px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.seg button{flex:1}
+button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #2f8fe0;outline-offset:2px}
+h2{font-size:19px;margin:22px 0 6px}
+svg{display:block;width:100%;height:170px}
+svg text{font:13px "Microsoft JhengHei",sans-serif;fill:var(--mut)}
+.m{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.m.ok{background:#e2f3e6;border-color:#6bb380}
+.m p{margin:0}.m .st{font-weight:700}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+details li{margin:4px 0}
+.note{font-size:14px;color:var(--mut)}
+@media(max-width:900px){html,body{height:auto}main{display:block;height:auto}#stage{height:62vh;min-height:400px}aside{border:0}h1{font-size:26px}header{left:16px;max-width:85%}header p{font-size:14px}#scale{left:10px;bottom:10px;width:190px;font-size:13px}#views{right:10px;bottom:10px;width:120px}#views button{min-height:40px;padding:4px 8px}}
+.home{display:inline-block;color:#12444f;font-size:15px;line-height:1.4;padding:4px 0;pointer-events:auto}.home:focus-visible{outline:3px solid #2f8fe0;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<section id="stage" aria-label="3D 場景">
+ <canvas id="gl"></canvas>
+ <header><div><a class="home" href="../">← 回聲學遊戲室</a><h1>隔音牆 3D 互動教室</h1></div><p>拖曳畫面可旋轉，滾輪可縮放，點樓層可切換量測點。</p></header>
+ <div id="labels"></div>
+ <div id="scale">音量 dB(A)<i id="ramp"></i><div><span>50</span><span>57.5</span><span>65</span><span>72.5</span><span>80</span></div></div>
+ <div id="views"><button data-v="sec">剖面</button><button data-v="air">鳥瞰</button><button data-v="home">住戶</button></div>
+</section>
+<aside>
+ <div class="read"><div><span id="flName"></span><b id="oL"></b><span>有牆 dB(A)</span></div><div><span>原本</span><b id="oL0"></b><span>沒牆 dB(A)</span></div><div class="hi"><span>牆的效果</span><b id="oIL"></b><span>dB</span></div></div>
+ <p id="say" aria-live="polite"></p>
+ <label class="r"><span>牆高 <b id="vh"></b></span><input id="h" type="range" min="0" max="10" step="0.5" value="4"></label>
+ <label class="r"><span>牆距離音源 <b id="vx"></b></span><input id="x" type="range" min="4" max="26" step="1" value="6"></label>
+ <label class="r"><span>牆的總長度 <b id="vw"></b></span><input id="w" type="range" min="20" max="1000" step="20" value="600"></label>
+ <label class="r"><span>大樓距離音源 <b id="vd"></b></span><input id="d" type="range" min="30" max="60" step="1" value="36"></label>
+ <div>音源</div><div class="seg" id="src"></div>
+ <div>用耳朵聽（先把音量調小）</div><div class="seg"><button id="p0" aria-pressed="false">沒有牆</button><button id="p1" aria-pressed="false">有牆</button><button id="ps">停止</button></div>
+ <h2>牆加高，還划算嗎？</h2><p class="note" id="c1t"></p><svg id="c1" role="img" aria-label="牆高與降噪效果曲線"></svg>
+ <h2>牆放哪裡最好？</h2><p class="note" id="c2t"></p><svg id="c2" role="img" aria-label="牆位置與降噪效果曲線"></svg>
+ <h2>三個挑戰</h2><div id="ms"></div>
+ <details><summary>給老師：討論題與計算依據</summary>
+ <p><b>可以問學員</b></p><ul><li>為什麼 1 樓降很多，8 樓卻降得少？</li><li>牆已經很高，把長度縮成 40 m 會怎樣？聲音從哪裡來？</li><li>聽有牆的聲音，哪一種頻率還留著？為什麼？</li></ul>
+ <p><b>怎麼算的</b></p><ul><li>音源視為無限長線音源，距離加倍約降 3 dB。</li><li>繞射用 Kurze–Anderson 公式（Maekawa 曲線的近似式），菲涅耳數 N = 2δ／λ，δ 是繞牆多走的路程。分 63 Hz 到 8 kHz 八個頻帶計算，每個頻帶上限 20 dB。</li><li>沿音源各方位角積分，所以牆太短時，聲音會從兩端漏過來。</li><li>未計入地面效應、牆面反射、側邊繞射、空氣吸收與氣象，也假設聲音不會穿透牆體。</li><li>音源音量、頻譜與牆面單價（每平方公尺 8,000 元）都是教學假設值。</li></ul>
+ <p class="note">教學示意用途，不可取代 CadnaA 等正式預測或設計計算。</p></details>
+</aside>
+</main>
+<script id="model">
+const BANDS=[63,125,250,500,1000,2000,4000,8000],AW=[-26.2,-16.1,-8.6,-3.2,0,1.2,1,-1.1];
+const SRC={car:{n:'小客車多',hs:.5,L:74,s:[-30,-20,-12,-7,-4,-6,-13,-22]},truck:{n:'大貨車多',hs:1.5,L:78,s:[-22,-14,-9,-6,-5,-8,-14,-23]},rail:{n:'鐵路列車',hs:.5,L:76,s:[-34,-24,-15,-9,-6,-5,-8,-16]}};
+for(const k in SRC){const s=SRC[k].s,t=10*Math.log10(s.reduce((a,v)=>a+10**(v/10),0));SRC[k].s=s.map(v=>v-t)}
+const PRICE=8000,FL=8,flH=i=>1.5+3.2*i;
+// 繞射衰減（Kurze–Anderson），N 可為負（視線未被擋住）
+function dif(N){if(N<=-.19)return 0;if(Math.abs(N)<1e-6)return 5;const a=Math.sqrt(2*Math.PI*Math.abs(N));return Math.max(0,Math.min(20,5+20*Math.log10(a/(N>0?Math.tanh(a):Math.tan(a)))))}
+// 傳回 {L0, L, bands}；p={h,x,w,src}，受音點 (rx,ry)
+// 牆端以內用數值積分，牆端以外（沒被擋住的方位角）直接以比例計入
+function calc(p,rx,ry,n=25){
+ const S=SRC[p.src],d=Math.hypot(rx,ry-S.hs),L0=S.L-10*Math.log10(d/10),out=new Array(8).fill(0);
+ const on=p.h>0&&rx>p.x+.01;let A,B,sg,fr;
+ if(on){A=Math.hypot(p.x,p.h-S.hs);B=Math.hypot(rx-p.x,ry-p.h);const los=S.hs+(ry-S.hs)*p.x/rx;sg=p.h>=los?1:-1;fr=1-p.x/rx}
+ const m=Math.PI/2,fe=on?Math.atan(p.w/2/fr/d):0,q=fe/m;
+ for(let b=0;b<8;b++)out[b]=(1-q)*10**(S.s[b]/10);
+ if(on)for(let i=0;i<n;i++){const y=d*Math.tan((i+.5)/n*fe),del=sg*(Math.sqrt((A+B)**2+y*y)-Math.sqrt(d*d+y*y));
+  for(let b=0;b<8;b++)out[b]+=q/n*10**((S.s[b]-dif(2*del*BANDS[b]/340))/10)}
+ const L=L0+10*Math.log10(out.reduce((a,v)=>a+v,0));
+ return{L0,L,IL:L0-L,bands:out.map(v=>L0+10*Math.log10(v))}
+}
+const cost=p=>p.h*p.w*PRICE/1e4; // 萬元
+const MIS=[
+ {t:'讓 1 到 3 樓都低於 60 dB(A)，造價不超過 900 萬元。',f:(p,l)=>p.h>0&&l.slice(0,3).every(r=>r.L<60)&&cost(p)<=900},
+ {t:'音源換成「大貨車多」，讓 3 樓至少降 11 dB，牆高不超過 6 m。',f:(p,l)=>p.src=='truck'&&p.h<=6&&l[2].IL>=11},
+ {t:'找出「牆很高卻沒用」：牆高 8 m 以上，1 樓卻降不到 6 dB。',f:(p,l)=>p.h>=8&&l[0].IL<6}
+];
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),P={h:4,x:6,w:600,d:36,src:'car'};let sel=2,res=[];
+const RAMP=[[50,'2f7fb8'],[57.5,'56b3a4'],[65,'f2d25c'],[72.5,'ee8a39'],[80,'c92f2f']].map(([v,c])=>[v,[0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255)]);
+const col=v=>{v=Math.max(50,Math.min(79.99,v));let i=0;while(v>=RAMP[i+1][0])i++;const t=(v-RAMP[i][0])/7.5;return RAMP[i][1].map((c,k)=>c+(RAMP[i+1][1][k]-c)*t)};
+const css=c=>`rgb(${c.map(v=>Math.round(v*255))})`;
+$('ramp').style.background=`linear-gradient(90deg,${RAMP.map(r=>css(r[1]))})`;
+/* ---------- 小型 3D 引擎 ---------- */
+const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:true});
+if(!gl)$('labels').innerHTML='<p style="padding:120px 24px">這個瀏覽器無法顯示 3D，請改用新版 Chrome 或 Edge。右側計算仍可使用。</p>';
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o};
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+const look=(e,t)=>{const z=nm(sub(e,t)),x=nm(cr([0,1,0],z)),y=cr(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])};
+const persp=(f,a,n,r)=>{const t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0])};
+const orth=(s,n,f)=>new Float32Array([1/s,0,0,0,0,1/s,0,0,0,0,-2/(f-n),0,0,0,-(f+n)/(f-n),1]);
+let V=[];
+const quad=(a,b,c,d,k)=>{const n=nm(cr(sub(b,a),sub(c,a)));for(const p of[a,b,c,a,c,d])V.push(...p,...n,...k)};
+const hull=(q,k)=>{for(const[a,b,c,d]of[[0,1,2,3],[7,6,5,4],[4,5,1,0],[5,6,2,1],[6,7,3,2],[7,4,0,3]])quad(q[a],q[b],q[c],q[d],k)};
+const box=(x0,x1,y0,y1,z0,z1,k)=>hull([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],k);
+const beam=(a,b,r,k)=>{const f=nm(sub(b,a)),s=nm(cr([0,0,1],f)).map(v=>v*r),u=[0,0,r],q=(p,i,j)=>p.map((v,n)=>v+i*s[n]+j*u[n]);hull([q(a,-1,1),q(b,-1,1),q(b,1,1),q(a,1,1),q(a,-1,-1),q(b,-1,-1),q(b,1,-1),q(a,1,-1)],k)};
+const cone=(x,z,y0,y1,r0,r1,n,k)=>{for(let i=0;i<n;i++){const a=i/n*6.283,b=(i+1)/n*6.283,g=(r,t,y)=>[x+r*Math.cos(t),y,z-r*Math.sin(t)];quad(g(r0,a,y0),g(r0,b,y0),g(r1,b,y1),g(r1,a,y1),k);if(r1>.01)quad([x,y1,z],g(r1,a,y1),g(r1,b,y1),[x,y1,z],k)}};
+const ball=(x,y,z,r,k)=>{const n=8,m=5;for(let j=0;j<m;j++){const a=j/m*Math.PI-1.5708,b=(j+1)/m*Math.PI-1.5708;for(let i=0;i<n;i++){const s=i/n*6.283,t=(i+1)/n*6.283,g=(p,q)=>[x+r*Math.cos(p)*Math.cos(q),y+r*Math.sin(p),z-r*Math.cos(p)*Math.sin(q)];
+ const A=g(a,s),B=g(a,t),C=g(b,t),D=g(b,s);const nn=nm(sub(A.map((v,i)=>(v+B[i]+C[i]+D[i])/4),[x,y,z]));for(const p of[A,B,C,A,C,D])V.push(...p,...nn,...k)}}};
+const sh=(v,f)=>{const p=[gl.VERTEX_SHADER,gl.FRAGMENT_SHADER].map((t,i)=>{const s=gl.createShader(t);gl.shaderSource(s,'#version 300 es\nprecision highp float;precision highp sampler2DShadow;\n'+[v,f][i]);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s}),g=gl.createProgram();p.forEach(s=>gl.attachShader(g,s));['p','n','c'].forEach((a,i)=>gl.bindAttribLocation(g,i,a));gl.linkProgram(g);const u={};for(let i=0;i<gl.getProgramParameter(g,gl.ACTIVE_UNIFORMS);i++){const a=gl.getActiveUniform(g,i).name;u[a]=gl.getUniformLocation(g,a)}return{g,u}};
+let main,dep,heat,stat,dyn,htx,sfb,stx,hvao;const SUN=nm([-.45,.8,.55]),SM=2048;
+const mkBuf=()=>{const vao=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,b);for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12)}return{vao,b,n:0}};
+const fill=(o,f)=>{V=[];f();gl.bindBuffer(gl.ARRAY_BUFFER,o.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);o.n=V.length/9};
+if(gl){
+ main=sh(`in vec3 p,n,c;uniform mat4 m,l;out vec3 N,C,W;out vec4 S;void main(){N=n;C=c;W=p;S=l*vec4(p+n*.12,1.);gl_Position=m*vec4(p,1.);}`,
+ `in vec3 N,C,W;in vec4 S;uniform vec3 sun,eye;uniform sampler2DShadow t;out vec4 o;void main(){vec3 s=S.xyz*.5+.5;float k=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)k+=texture(t,vec3(s.xy+vec2(i,j)/2048.,s.z-.0012));k/=9.;if(any(greaterThan(abs(s-.5),vec3(.5))))k=1.;float d=max(dot(normalize(N),sun),0.)*k;vec3 c=C*(vec3(.50,.56,.62)+.12*N.y+d*vec3(.62,.56,.46));float f=smoothstep(110.,240.,distance(W,eye));o=vec4(mix(c,vec3(.81,.89,.91),f),1.);}`);
+ dep=sh(`in vec3 p;uniform mat4 m;void main(){gl_Position=m*vec4(p,1.);}`,`void main(){}`);
+ heat=sh(`in vec3 p;in vec3 n;uniform mat4 m;out vec2 U;void main(){U=n.xy;gl_Position=m*vec4(p,1.);}`,`in vec2 U;uniform sampler2D t;out vec4 o;void main(){o=vec4(texture(t,U).rgb,.62);}`);
+ stat=mkBuf();dyn=mkBuf();hvao=mkBuf();
+ htx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,htx);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+ stx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,stx);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SM,SM);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+ sfb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,sfb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,stx,0);gl.drawBuffers([gl.NONE]);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+}
+/* ---------- 場景 ---------- */
+const TOP=28,GX=64,GY=36,rnd=i=>{const s=Math.sin(i*127.1)*43758.5;return s-Math.floor(s)};
+function build(){
+ const G=[.72,.79,.62],rail=P.src=='rail';
+ box(-90,130,-.6,0,-110,110,G);
+ if(rail){box(-4,4,0,.12,-110,110,[.55,.52,.49]);for(let z=-109;z<110;z+=1.6)box(-3.6,-.9,.1,.2,z,z+.5,[.72,.7,.66]),box(-1.4+.2,1.4,.1,.2,z,z+.5,[.72,.7,.66]);for(const x of[-3,-1.7,-.75,.75])box(x-.06,x+.06,.2,.36,-110,110,[.35,.37,.4])}
+ else{box(-11,3.2,0,.06,-110,110,[.36,.4,.43]);for(let z=-108;z<110;z+=7)for(const x of[-7.4,-.2])box(x-.08,x+.08,.06,.09,z,z+3,[.95,.95,.92]);box(-4.1,-3.7,.06,.09,-110,110,[.95,.78,.25])}
+ if(P.h>0){const n=Math.min(P.w,220)/2,s=4;for(let z=-n;z<n-.1;z+=s){const e=Math.min(n,z+s);box(P.x-.1,P.x+.1,0,P.h,z+.12,e,[.93,.94,.92]);box(P.x-.22,P.x+.22,0,P.h+.05,z-.1,z+.14,[.3,.47,.5]);box(P.x-.16,P.x+.16,P.h-.22,P.h,z,e,[.85,.28,.06])}}
+ const D=P.d;
+ for(let i=0;i<FL;i++){const y=.4+i*3.2,c=col(res[i].L);box(D+.35,D+12,y,y+3.2,-10,10,[.9,.89,.85]);box(D-.1,D+12.2,y+2.85,y+3.2,-10.2,10.2,[.97,.96,.93]);for(let z=-9;z<9;z+=3.6)box(D+.1,D+.5,y+.55,y+2.6,z,z+3,c);for(let x=D+1.5;x<D+11;x+=3.4)box(x,x+2.2,y+.8,y+2.4,9.9,10.08,c)}
+ box(D,D+12.2,0,.4,-10.2,10.2,[.6,.6,.58]);box(D+4,D+8,.4+FL*3.2,2.6+FL*3.2,-3,3,[.88,.87,.83]);
+ for(const[a,z,h]of[[2,-34,14],[5,-60,22],[1,34,11],[8,62,18],[22,-24,30],[26,12,24]])box(D+a,D+a+11,0,h,z-9,z+9,[.86,.88,.87]);
+ for(let i=0;i<9;i++){const h=6+rnd(i)*16;box(-34-rnd(i+9)*16,-24,0,h,-100+i*23,-84+i*23,[.84,.87,.87])}
+ for(let i=0;i<26;i++){const l=i%2,z=-104+i*8.2,x=l?-16-rnd(i)*4:D-4.5;if(!l&&Math.abs(z)<12)continue;const s=1.7+rnd(i+40)*.8;cone(x,z,0,2.2,.2,.16,6,[.45,.34,.25]);ball(x,2+s,z,s,[.34+.1*rnd(i),.55,.33])}
+ // 聲線
+ const S=[0,SRC[P.src].hs,0],R=[D,flH(sel)+.4,0];
+ if(P.h>0){const los=S[1]+(R[1]-S[1])*P.x/D,T=[P.x,P.h,0];
+  if(P.h>=los){beam(S,T,.13,[.85,.2,.04]);beam(T,R,.13,[.85,.2,.04]);for(let t=0;t<1;t+=.05)beam(S.map((v,i)=>v+(R[i]-v)*t),S.map((v,i)=>v+(R[i]-v)*(t+.025)),.07,[.2,.25,.28])}
+  else beam(S,R,.13,[.85,.2,.04])}else beam(S,R,.13,[.85,.2,.04]);
+ ball(...S,.45,[.85,.2,.04]);
+}
+const CAR=[[.8,.25,.18],[.95,.95,.93],[.2,.42,.55],[.93,.72,.2],[.3,.33,.36]];
+function move(t){
+ if(P.src=='rail'){const o=((t*24)%330)-165;for(let k=0;k<6;k++){const z=o-k*20.5;if(Math.abs(z)>125)continue;box(-1.45,1.45,.9,4,z-9.8,z+9.8,[.93,.94,.95]);box(-1.48,1.48,1.1,1.5,z-9.8,z+9.8,[.1,.4,.62]);for(let w=-8;w<8;w+=2.6)box(-1.5,1.5,2.2,3.2,z+w,z+w+1.7,[.16,.24,.3]);box(-1.1,1.1,.36,.9,z-7.5,z-5,[.2,.2,.2]);box(-1.1,1.1,.36,.9,z+5,z+7.5,[.2,.2,.2])}return}
+ for(let i=0;i<18;i++){const ln=i%4,x=[1.4,-1.9,-5.7,-9.2][ln],dir=ln<2?1:-1,v=13+ln*2,z=((i*12.7+t*v)%220-110)*dir,big=P.src=='truck'?i%3!=0:i%9==4,c=CAR[i%5];
+  if(big){box(x-1.2,x+1.2,1,3.8,z-4.5,z+2.6,[.92,.92,.9]);const a=dir>0?z+2.9:z-6.9;box(x-1.15,x+1.15,.6,3,dir>0?z+2.8:z-6.6,dir>0?z+4.9:z-4.6,c);box(x-1,x+1,.4,1,z-4.4,z+2.6,[.25,.25,.25]);for(const w of[-3.5,1.8])box(x-1.22,x+1.22,.06,.95,z+w-.45,z+w+.45,[.1,.1,.1])}
+  else{box(x-.9,x+.9,.35,1,z-2.1,z+2.1,c);box(x-.78,x+.78,1,1.52,z-1.2,z+1,[.2,.28,.33]);for(const w of[-1.3,1.3])box(x-.94,x+.94,.06,.66,z+w-.32,z+w+.32,[.1,.1,.1])}}
+}
+function field(){const d=new Uint8Array(GX*GY*4);for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const x=1+(P.d-1)*(i+.5)/GX,y=TOP*(j+.5)/GY,c=col(calc(P,x,y,9).L),k=(j*GX+i)*4;for(let q=0;q<3;q++)d[k+q]=c[q]*255;d[k+3]=255}
+ gl.bindTexture(gl.TEXTURE_2D,htx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,GX,GY,0,gl.RGBA,gl.UNSIGNED_BYTE,d);
+ fill(hvao,()=>{const g=(x,y,u,v)=>V.push(x,y,0,u,v,0,0,0,0),a=[1,.1,0,0],b=[P.d,.1,1,0],c=[P.d,TOP,1,1],e=[1,TOP,0,1];for(const q of[a,b,c,a,c,e])g(...q)})}
+// 視角：[方位角, 仰角, 距離, 目標x, 目標y]
+const VIEW=v=>{const r=cv.getBoundingClientRect(),k=Math.max(1,1.25*r.height/(r.width||1)),X=P.d*.52;if(v=='sec')return[1.28,.2,62*k,X,10];if(v=='air')return[.75,.72,92*k,X,10];const ex=P.d-1.2,ey=flH(sel)+.6,z=5,ty=2,dx=ex+2;return[Math.atan2(z,dx),Math.atan2(ey-ty,Math.hypot(dx,z)),Math.hypot(dx,z,ey-ty),-2,ty]};let cam=VIEW('sec'),goal=null,VP;
+function draw(t){
+ const r=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2),W=Math.round(r.width*q),H=Math.round(r.height*q);if(!W||!H)return;if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+ const asp=W/H,T=[cam[3],cam[4],0],R=cam[2],e=[T[0]+R*Math.cos(cam[1])*Math.cos(cam[0]),T[1]+R*Math.sin(cam[1]),T[2]+R*Math.cos(cam[1])*Math.sin(cam[0])];
+ VP=mul(persp(.75,asp,1,500),look(e,T));const LP=mul(orth(85,1,320),look([20+SUN[0]*150,SUN[1]*150,SUN[2]*150],[20,0,0]));
+ fill(dyn,()=>move(t));
+ gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,sfb);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(dep.g);gl.uniformMatrix4fv(dep.u.m,false,LP);for(const o of[stat,dyn]){gl.bindVertexArray(o.vao);gl.drawArrays(gl.TRIANGLES,0,o.n)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(.81,.89,.91,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.useProgram(main.g);gl.uniformMatrix4fv(main.u.m,false,VP);gl.uniformMatrix4fv(main.u.l,false,LP);gl.uniform3fv(main.u.sun,SUN);gl.uniform3fv(main.u.eye,e);gl.bindTexture(gl.TEXTURE_2D,stx);for(const o of[stat,dyn]){gl.bindVertexArray(o.vao);gl.drawArrays(gl.TRIANGLES,0,o.n)}
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.useProgram(heat.g);gl.uniformMatrix4fv(heat.u.m,false,VP);gl.bindTexture(gl.TEXTURE_2D,htx);gl.bindVertexArray(hvao.vao);gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true);
+ const pj=(x,y,z)=>{const a=VP,w=a[3]*x+a[7]*y+a[11]*z+a[15];return[(a[0]*x+a[4]*y+a[8]*z+a[12])/w*.5*r.width+r.width/2,r.height/2-(a[1]*x+a[5]*y+a[9]*z+a[13])/w*.5*r.height,w]};
+ const L=$('labels').children,gap=Math.abs(pj(P.d,flH(3),10)[1]-pj(P.d,flH(4),10)[1]),fs=Math.max(9,Math.min(14,gap*.62));for(let i=0;i<FL;i++){const s=pj(P.d,flH(i)+.4,10);L[i].style.left=Math.min(r.width-112,s[0]+4)+'px';L[i].style.top=s[1]+'px';L[i].style.fontSize=fs+'px';L[i].style.lineHeight=Math.min(23,gap*.92)+'px';L[i].style.minHeight=0;L[i].style.paddingBlock=0;L[i].hidden=s[2]<1}
+ const s=pj(P.x,P.h+.6,0);L[FL].style.left=s[0]+'px';L[FL].style.top=s[1]+'px';L[FL].hidden=!P.h;
+}
+/* ---------- 介面 ---------- */
+$('labels').innerHTML=Array.from({length:FL},(_,i)=>`<button class="fl" data-i="${i}"></button>`).join('')+'<span class="tag"></span>';
+$('labels').onclick=e=>{const b=e.target.closest('.fl');if(b){sel=+b.dataset.i;upd()}};
+$('src').innerHTML=Object.keys(SRC).map(k=>`<button data-k="${k}">${SRC[k].n}</button>`).join('');
+$('src').onclick=e=>{const k=e.target.dataset.k;if(k){P.src=k;upd()}};
+$('ms').innerHTML=MIS.map(m=>`<div class="m"><p>${m.t}</p><p class="st"></p></div>`).join('');const done=MIS.map(()=>false);
+const f1=v=>v.toFixed(1);
+function chart(id,xs,ys,cur,xl,ymax){const s=$(id),W=s.clientWidth||350,H=170,l=34,b=36,X=v=>l+(v-xs[0])/(xs.at(-1)-xs[0])*(W-l-12),Y=v=>H-b-v/ymax*(H-b-18);
+ let g='';for(let v=0;v<=ymax;v+=5)g+=`<line x1="${l}" x2="${W-12}" y1="${Y(v)}" y2="${Y(v)}" stroke="#dfe5e3"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ const n=xs.length>12?Math.ceil(xs.length/6):2;xs.forEach((v,i)=>{if(i%n==0)g+=`<text x="${X(v)}" y="${H-b+17}" text-anchor="middle">${v}</text>`});
+ let k=xs.reduce((a,v,i)=>Math.abs(v-cur)<Math.abs(xs[a]-cur)?i:a,0);
+ g+=`<text x="${W-12}" y="${H-3}" text-anchor="end">${xl}</text><text x="${l+4}" y="12">降噪 dB</text><polyline fill="none" stroke="#12444f" stroke-width="3" points="${xs.map((v,i)=>X(v)+','+Y(ys[i]))}"/><circle cx="${X(xs[k])}" cy="${Y(ys[k])}" r="7" fill="#d9480f" stroke="#fff" stroke-width="2"/>`;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g}
+function upd(){
+ P.x=Math.min(P.x,P.d-4);$('x').max=P.d-4;$('x').value=P.x;
+ res=Array.from({length:FL},(_,i)=>calc(P,P.d,flH(i),45));const r=res[sel],S=SRC[P.src];
+ $('vh').textContent=P.h+' m';$('vx').textContent=P.x+' m';$('vw').textContent=P.w+' m';$('vd').textContent=P.d+' m';
+ $('flName').textContent=sel+1+' 樓';$('oL').textContent=f1(r.L);$('oL0').textContent=f1(r.L0);$('oIL').textContent=(r.IL<.05?'0.0':'−'+f1(r.IL));
+ for(const b of $('src').children)b.setAttribute('aria-pressed',b.dataset.k==P.src);
+ const los=S.hs+(flH(sel)-S.hs)*P.x/P.d,inf=calc({...P,w:1e5},P.d,flH(sel),45);
+ $('say').textContent=(!P.h?'還沒有牆，聲音直接傳到住戶。':P.h<los?`${sel+1} 樓看得到音源，聲音從牆頂上方直接過去。牆至少要高過 ${f1(los)} m 才擋得住視線。`:inf.IL-r.IL>3?`牆的高度夠，但長度不夠，聲音從兩端漏過來，少了 ${f1(inf.IL-r.IL)} dB 的效果。`:`牆擋住了 ${sel+1} 樓的視線，聲音要繞過牆頂才到得了。`)+` 造價約 ${Math.round(cost(P)).toLocaleString()} 萬元。`;
+ const L=$('labels').children;res.forEach((q,i)=>{L[i].textContent=`${i+1}F　${f1(q.L)}`;L[i].style.background=css(col(q.L));L[i].style.color=q.L>75||q.L<55?'#fff':'#10201f';L[i].classList.toggle('on',i==sel)});L[FL].textContent=`牆高 ${P.h} m`;
+ const hs=Array.from({length:21},(_,i)=>i/2),il=hs.map(h=>calc({...P,h},P.d,flH(sel)).IL),xs=[];for(let x=4;x<=P.d-4;x++)xs.push(x);const xl=xs.map(x=>calc({...P,x},P.d,flH(sel)).IL);
+ const up=calc({...P,h:P.h+1},P.d,flH(sel),45).IL-r.IL;$('c1t').textContent=`再加高 1 m，${sel+1} 樓多降 ${f1(up)} dB，多花 ${Math.round(P.w*PRICE/1e4)} 萬元。`;
+ const im=Math.max(...xl),bx=xs[xl.indexOf(im)],mid=Math.min(...xl.slice(1,-1)),U=xl.at(-1)>mid+.3&&xl[0]>mid+.3;$('c2t').textContent=!P.h?'先把牆加高，才看得到位置的影響。':U?`對 ${sel+1} 樓來說，牆靠近音源或靠近大樓，都比放中間好。`:xl.at(-1)>=im-.3?`對 ${sel+1} 樓來說，牆越靠近大樓效果越好。切到高樓層看看，結果會相反。`:`${sel+1} 樓的位置偏高，牆離音源越遠越擋不住視線，最好放在距音源 ${bx} m。切到 1 樓比較看看。`;
+ const ym=Math.max(10,Math.ceil(Math.max(...il,...xl)/5)*5);chart('c1',hs,il,P.h,'牆高 m',ym);chart('c2',xs,xl,P.x,'牆與音源的距離 m',ym);
+ MIS.forEach((m,i)=>{const ok=m.f(P,res);done[i]||=ok;const e=$('ms').children[i];e.classList.toggle('ok',done[i]);e.lastChild.textContent=ok?'達成！':done[i]?'已達成過':'尚未達成'});
+ if(gl){fill(stat,build);field();draw(clock)}
+ tune();
+}
+for(const k of['h','x','w','d'])$(k).oninput=e=>{P[k]=+e.target.value;upd()};
+let drag=null;const pts=new Map();
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);goal=null};
+cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size==2){const o=[...pts].find(q=>q[0]!=e.pointerId)[1],a=Math.hypot(p[0]-o[0],p[1]-o[1]),b=Math.hypot(e.clientX-o[0],e.clientY-o[1]);cam[2]=Math.max(20,Math.min(150,cam[2]*a/b))}else{cam[0]+=(e.clientX-p[0])*.006;cam[1]=Math.max(.04,Math.min(1.45,cam[1]+(e.clientY-p[1])*.005))}pts.set(e.pointerId,[e.clientX,e.clientY]);if(still)draw(clock)};
+cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();goal=null;cam[2]=Math.max(20,Math.min(150,cam[2]*Math.exp(e.deltaY*.001)));if(still)draw(clock)},{passive:false});
+$('views').onclick=e=>{const v=e.target.dataset.v;if(v){goal=VIEW(v);if(still){cam=[...goal];draw(clock)}}};
+/* ---------- 聲音 ---------- */
+let ac,gs,mode=null,ms;
+function tune(){if(!ac||mode===null)return;const r=res[sel],S=SRC[P.src],t=ac.currentTime;gs.forEach((g,b)=>{const L=mode?r.bands[b]:r.L0+S.s[b];g.gain.setTargetAtTime(10**((L-AW[b]-78)/20)*.5,t,.08)})}
+function play(m){if(!ac){ac=new(window.AudioContext||webkitAudioContext)();const n=ac.sampleRate*4,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;ms=ac.createBufferSource();ms.buffer=bf;ms.loop=true;const lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.connect(ac.destination);
+  // 每個八度帶：白雜訊能量與頻寬成正比，先補償回等能量
+  gs=BANDS.map(f=>{const a=ac.createBiquadFilter(),c=ac.createGain(),g=ac.createGain();a.type='bandpass';a.frequency.value=f;a.Q.value=1.41;c.gain.value=Math.sqrt(1000/f)*.6;g.gain.value=0;ms.connect(a).connect(c).connect(g).connect(lim);return g});ms.start()}
+ ac.resume();mode=m;tune();$('p0').setAttribute('aria-pressed',m===0);$('p1').setAttribute('aria-pressed',m===1)}
+$('p0').onclick=()=>play(0);$('p1').onclick=()=>play(1);$('ps').onclick=()=>{mode=null;if(ac)ac.suspend();$('p0').setAttribute('aria-pressed',false);$('p1').setAttribute('aria-pressed',false)};
+let clock=3,last=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+upd();
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;clock+=dt;if(goal){let s=0;cam=cam.map((v,i)=>{const d=goal[i]-v;s+=Math.abs(d);return v+d*Math.min(1,dt*5)});if(s<.02)goal=null}draw(clock);requestAnimationFrame(loop)}
+if(gl&&!still)requestAnimationFrame(loop);
+addEventListener('resize',upd);
+}
+</script>
+</body>
+</html>
