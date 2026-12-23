@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>台灣貴的聲學遊戲室</title>
-<meta name="description" content="四個免費的噪音、振動與施工互動教材：隔音牆、列車振動、高架車站施工、營建噪音。打開瀏覽器就能玩。">
+<meta name="description" content="五個免費的噪音、振動與工程互動教材，附操作手冊。打開瀏覽器就能玩。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="台灣貴的聲學遊戲室">
-<meta property="og:description" content="四個免費的噪音、振動與施工互動教材，打開瀏覽器就能玩。">
+<meta property="og:description" content="五個免費的噪音、振動與工程互動教材，打開瀏覽器就能玩。">
 <meta property="og:url" content="https://taiwankwei.github.io/acoustic-playroom/">
 <meta property="og:image" content="https://taiwankwei.github.io/acoustic-playroom/img/construction-noise.jpg">
 <style>
@@ -21,28 +21,31 @@ h1{margin:0;font-size:clamp(32px,5.4vw,64px);line-height:1.15;color:var(--y)}
 #w{display:block;width:100%;height:clamp(230px,38vh,360px);cursor:crosshair;touch-action:pan-y;image-rendering:auto}
 .hero .cap{padding-top:10px;padding-bottom:18px}.hero .cap p{margin:0;font-size:16px;color:#cfe0e2}
 main{max-width:1280px;margin:auto;padding:40px 24px 24px}
-ul.g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 32px}
-.g a{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none;border-radius:10px}
+ul.g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 32px}
+.g li{display:flex;flex-direction:column}.go{color:inherit;text-decoration:none;border-radius:10px}
 .g img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:#dde5e4}
-.g h2{margin:14px 0 4px;font-size:25px;line-height:1.3}
-.g p{margin:0 0 14px}
-.g span{margin-top:auto;align-self:flex-start;background:var(--deep);color:#fff;border-radius:8px;padding:9px 20px;font-weight:700}
-.g a:hover span{background:var(--y);color:var(--ink)}
+.g h2{margin:14px 0 4px;font-size:25px;line-height:1.3}.g p{margin:0 0 14px}
+.b{display:flex;gap:10px;margin-top:auto;flex-wrap:wrap}.b a{border-radius:8px;padding:9px 18px;text-decoration:none;font-weight:700}
+.pl{background:var(--deep);color:#fff}.pl:hover{background:var(--y);color:var(--ink)}.ma{color:var(--deep);box-shadow:inset 0 0 0 1px #8fa6ab}.ma:hover{background:#e6eeee}
+.book{background:var(--y);border-radius:10px;padding:24px 26px}.book h2{font-size:34px;margin-top:0}.book .ma{box-shadow:inset 0 0 0 1px var(--deep)}.book .pl:hover{background:#000;color:#fff}
 a:focus-visible{outline:3px solid #2f8fe0;outline-offset:4px}
 footer{max-width:1280px;margin:auto;padding:20px 24px 48px;color:var(--mut);font-size:15px}
 footer p{margin:0 0 6px;max-width:52em}
-@media(max-width:820px){.hero div{padding-top:24px}ul.g{grid-template-columns:minmax(0,1fr)}main{padding-top:28px}}
+@media(min-width:621px) and (max-width:960px){ul.g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.hero div{padding-top:24px}ul.g{grid-template-columns:minmax(0,1fr)}main{padding-top:28px}}
 </style>
 </head>
 <body>
-<div class="hero"><div><h1>台灣貴的聲學遊戲室</h1><p>四個噪音、振動與施工的互動教材，動手調一調就懂。</p></div>
+<div class="hero"><div><h1>台灣貴的聲學遊戲室</h1><p>五個噪音、振動與工程的互動教材，動手調一調就懂。</p></div>
 <canvas id="w" role="img" aria-label="聲波模擬：波從左側發出，遇到牆會反射，也會繞過牆的邊緣"></canvas>
 <div class="cap"><p>點一下牆的附近就會發出聲波。波碰到黃色的牆會彈回來，也會從缺口和牆邊繞過去。</p></div></div>
 <main><ul class="g">
-<li><a href="noise-barrier/"><img src="img/noise-barrier.jpg" width="900" height="600" alt="隔音牆與大樓的 3D 場景，各樓層標示分貝"><h2>隔音牆 3D 互動教室</h2><p>拉高、移動、加長隔音牆，看每層樓降了幾分貝。還能試聽有牆和沒牆的差別。</p><span>開始玩</span></a></li>
-<li><a href="train-vibration/"><img src="img/train-vibration.jpg" width="900" height="600" alt="列車、土層與房屋的振動剖面圖"><h2>列車振動如何傳到你家</h2><p>換土質、換車速、把房子拉遠，看振動怎麼從軌道傳進屋裡。也可以做一次落錘試驗。</p><span>開始玩</span></a></li>
-<li><a href="station-construction/"><img src="img/station-construction.jpg" width="900" height="600" alt="吊車正在吊裝高架橋的橋梁，旁邊是臨時軌與住戶"><h2>高架車站 3D 施工導覽</h2><p>拖曳時間軸，看火車借道臨時軌、打基樁、吊梁，一路蓋到高架通車。可以站到住戶窗邊看。</p><span>開始玩</span></a></li>
-<li><a href="construction-noise/"><img src="img/construction-noise.jpg" width="900" height="600" alt="工地平面圖，機具周圍以顏色表示音量"><h2>工地主任闖關</h2><p>選工法、排時段、擺機具，在預算內完工，又不能吵到鄰居。共三關，拿滿九顆星。</p><span>開始玩</span></a></li>
+<li><a class="go" href="noise-barrier/"><img src="img/noise-barrier.jpg" width="900" height="600" alt="隔音牆與大樓的 3D 場景，各樓層標示分貝"><h2>隔音牆 3D 互動教室</h2><p>拉高、移動、加長隔音牆，看每層樓降了幾分貝。還能試聽有牆和沒牆的差別。</p></a><div class="b"><a class="pl" href="noise-barrier/" aria-label="開始玩 隔音牆 3D 互動教室">開始玩</a><a class="ma" href="manual/#noise-barrier" aria-label="隔音牆 3D 互動教室 操作手冊">操作手冊</a></div></li>
+<li><a class="go" href="train-vibration/"><img src="img/train-vibration.jpg" width="900" height="600" alt="列車、土層與房屋的振動剖面圖"><h2>列車振動如何傳到你家</h2><p>換土質、換車速、把房子拉遠，看振動怎麼從軌道傳進屋裡。也可以做一次落錘試驗。</p></a><div class="b"><a class="pl" href="train-vibration/" aria-label="開始玩 列車振動如何傳到你家">開始玩</a><a class="ma" href="manual/#train-vibration" aria-label="列車振動如何傳到你家 操作手冊">操作手冊</a></div></li>
+<li><a class="go" href="station-construction/"><img src="img/station-construction.jpg" width="900" height="600" alt="吊車正在吊裝高架橋的橋梁，旁邊是臨時軌與住戶"><h2>高架車站 3D 施工導覽</h2><p>拖曳時間軸，看火車借道臨時軌、打基樁、吊梁，一路蓋到高架通車。可以站到住戶窗邊看。</p></a><div class="b"><a class="pl" href="station-construction/" aria-label="開始玩 高架車站 3D 施工導覽">開始玩</a><a class="ma" href="manual/#station-construction" aria-label="高架車站 3D 施工導覽 操作手冊">操作手冊</a></div></li>
+<li><a class="go" href="construction-noise/"><img src="img/construction-noise.jpg" width="900" height="600" alt="工地平面圖，機具周圍以顏色表示音量"><h2>工地主任闖關</h2><p>選工法、排時段、擺機具，在預算內完工，又不能吵到鄰居。共三關，拿滿九顆星。</p></a><div class="b"><a class="pl" href="construction-noise/" aria-label="開始玩 工地主任闖關">開始玩</a><a class="ma" href="manual/#construction-noise" aria-label="工地主任闖關 操作手冊">操作手冊</a></div></li>
+<li><a class="go" href="report-check/"><img src="img/report-check.jpg" width="900" height="600" alt="評估報告上有幾句話被紅筆圈起來"><h2>報告找碴訓練</h2><p>一份虛構的評估報告藏了 12 個錯誤，圈出來再交卷。也可以讓你的 AI 找一次，比比看誰厲害。</p></a><div class="b"><a class="pl" href="report-check/" aria-label="開始玩 報告找碴訓練">開始玩</a><a class="ma" href="manual/#report-check" aria-label="報告找碴訓練 操作手冊">操作手冊</a></div></li>
+<li class="book"><h2>操作手冊</h2><p>五個教材的畫面說明、操作步驟、上課流程與常見問題。上課可以印出來發給學員。</p><div class="b"><a class="pl" href="manual/">線上看</a><a class="ma" href="manual/manual.pdf">下載 PDF</a></div></li>
 </ul></main>
 <footer><p>免費使用，不用註冊或安裝。遊戲進度只存在你自己的瀏覽器。</p><p>內容為教學示意，參數多為教學假設，不能取代正式的噪音振動預測或法規檢核。計算依據寫在每個教材最下方的「給老師」。</p></footer>
 <script>

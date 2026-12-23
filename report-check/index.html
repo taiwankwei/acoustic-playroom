@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>報告找碴訓練</title>
+<meta name="description" content="工程報告檢核訓練。一份虛構的噪音振動評估報告藏了 12 個錯誤，圈出來再交卷，看解析，也可以讓自己的 AI 找一次比成績。">
+<meta property="og:image" content="https://taiwankwei.github.io/acoustic-playroom/img/report-check.jpg">
+<style>
+:root{color-scheme:light;--ink:#20262b;--mut:#58646c;--line:#c9d1d6;--red:#c3142d;--ok:#1b6b45;--desk:#dbe3e8}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.65 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;overflow-x:clip}
+header{padding:20px max(3vw,16px) 0}h1{margin:0;font-size:34px;line-height:1.15;color:var(--red)}header p{margin:6px 0 0;max-width:62em}
+main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:28px;padding:18px max(3vw,16px) 48px;max-width:1360px;align-items:start}
+#paper{background:#fff;padding:52px clamp(18px,5vw,64px) 60px;box-shadow:0 2px 14px #2b3b4726;font:18px/1.95 "DFKai-SB","BiauKai","標楷體","Microsoft JhengHei",serif}
+#paper h2{font-size:27px;line-height:1.4;text-align:center;margin:0 0 4px}#paper .sub{text-align:center;margin:0 0 26px;color:var(--mut)}
+#paper h3{font-size:21px;margin:30px 0 6px}#paper p{margin:0 0 10px;text-indent:2em}
+#paper .cap{text-indent:0;text-align:center;font-weight:700;margin:18px 0 4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.tw{overflow-x:auto;margin-bottom:16px}
+#paper th,#paper td{border:1px solid #555;padding:4px 8px;text-align:center;line-height:1.6}#paper th{background:#eef1f3}
+.c{cursor:pointer;border-radius:3px;text-indent:0}.c:hover{background:#fff1b8}
+.c:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #2f7fd6;outline-offset:2px}
+.c[aria-pressed=true]{background:#ffe0e3;box-shadow:inset 0 -3px var(--red)}
+.done .c{cursor:default}.done .c:hover{background:none}
+.done .hit{background:#d9f0e2!important;box-shadow:inset 0 -3px var(--ok)}.done .miss{background:#ffe9b0!important;box-shadow:inset 0 -3px #b26b00}.done .bad{background:#ffe0e3!important;text-decoration:line-through;box-shadow:none}
+.no{display:inline-block;min-width:1.6em;margin:0 2px;padding:0 4px;border-radius:9px;font:700 14px/1.4 "Microsoft JhengHei",sans-serif;text-align:center;color:#fff;background:var(--ok);text-indent:0;text-decoration:none}.miss .no{background:#9a5b00}
+svg{display:block;width:100%;height:auto;max-width:640px;margin:auto}svg text{font:15px "Microsoft JhengHei",sans-serif;fill:var(--ink)}svg .c:hover rect{stroke:#e0a800;stroke-width:4}svg .c[aria-pressed=true] rect{stroke:var(--red);stroke-width:4}svg .c.hit rect{stroke:var(--ok);stroke-width:5}svg .c.miss rect{stroke:#b26b00;stroke-width:5}
+aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;padding:2px 4px 20px}
+#big{font-size:44px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}#big small{font-size:17px;font-weight:400;color:var(--mut)}
+button{font:inherit;min-height:44px;border:1px solid #9eabb3;background:#fff;color:var(--ink);border-radius:8px;padding:6px 14px;cursor:pointer}
+.main{width:100%;min-height:52px;background:var(--red);border-color:var(--red);color:#fff;font-weight:700;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.row button{flex:1}
+aside h2{font-size:21px;margin:24px 0 6px}.note{font-size:14px;color:var(--mut)}
+#hint table{font-size:15px}#hint td{padding:4px 0;border-bottom:1px solid var(--line)}#hint td:last-child{text-align:right;font-weight:700}
+#ans{list-style:none;margin:0;padding:0}#ans li{border-top:1px solid var(--line);padding:10px 0}#ans b{display:block}#ans .t{font-weight:700;color:var(--ok)}#ans .t.m{color:#8a5200}#ans button{min-height:34px;padding:2px 10px;font-size:14px;margin-top:4px}
+#ai label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:15px}#ai input[type=checkbox]{width:20px;height:20px;margin:2px 0;flex:none;accent-color:var(--red)}#ai input[type=number]{font:inherit;width:76px;min-height:40px;border:1px solid #9eabb3;border-radius:8px;padding:2px 8px}
+#vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-block:2px solid var(--ink);padding:10px 0;margin:12px 0}#vs b{display:block;font-size:30px;line-height:1.2}
+details{border-top:1px solid #9eabb3;margin-top:22px;padding-top:10px}summary{font-weight:700;cursor:pointer;min-height:32px}
+textarea{width:100%;height:120px;font:14px/1.5 inherit}
+@media(max-width:960px){main{display:block;padding:14px 10px 40px}aside{position:static;max-height:none;padding:22px 6px}#paper{padding:28px 16px 36px;font-size:17px}h1{font-size:28px}#paper h2{font-size:22px}#bar{display:flex!important}main{padding-bottom:90px}}
+#bar{display:none;position:fixed;inset:auto 0 0;z-index:5;background:#fff;border-top:1px solid var(--line);padding:8px 12px;align-items:center;justify-content:space-between;gap:12px}#bar button{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+.home{display:inline-block;color:#20262b;font-size:15px;line-height:1.4;padding:4px 0;pointer-events:auto}.home:focus-visible{outline:3px solid #2f8fe0;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div><a class="home" href="../">← 回聲學遊戲室</a>　<a class="home" href="../manual/#report-check">操作手冊</a><h1>報告找碴訓練</h1></div><p>這份虛構的評估報告藏了 12 個錯誤。覺得哪裡不對，就點那一句或那一格把它圈起來，再點一次可取消。</p></header>
+<main><article id="paper"></article>
+<aside><div id="pre"><div id="big" aria-live="polite"></div><p style="margin:6px 0 12px">圈錯正確的內容會扣分，所以不要整頁都圈。</p>
+<button class="main" id="sub">交卷，看解析</button><div class="row"><button id="hb">給我提示</button><button id="clr">全部清除</button></div><div id="hint" hidden></div></div>
+<div id="post" hidden><div id="score"></div>
+<h2>12 個錯誤的解析</h2><ul id="ans"></ul>
+<h2>最後一題</h2><p>哪兩個錯誤合在一起，讓報告的結論從「不符合」變成「符合」？</p><div id="q" style="display:grid;gap:6px"></div><p id="qa" aria-live="polite"></p>
+<div id="ai"><h2>換你的 AI 找一次</h2><p>按下複製，貼到你常用的 AI。再依它的回答勾選，看誰找得多。</p><button class="main" id="cp">複製報告與提問</button><p id="cm" class="note" aria-live="polite"></p><textarea id="ta" hidden readonly aria-label="報告與提問全文"></textarea>
+<div id="vs"><div>你找到<b id="v1"></b><span id="v1b" class="note"></span></div><div>AI 找到<b id="v2"></b><span id="v2b" class="note"></span></div></div><div id="ck"></div>
+<label>AI 說錯、但其實沒問題的有 <input type="number" id="fp" min="0" max="99" value="0"> 處</label><p id="vm"></p>
+<p class="note">這份報告是虛構的，可以放心貼。真正的計畫報告在公開前，請先確認公司規定，再決定能不能貼給 AI。</p></div>
+<button id="re">再玩一次</button></div>
+<details><summary>給老師：用法與限制</summary><ul><li>建議先自己找 15 分鐘，再兩人一組互相說服，最後交卷。</li><li>討論題：哪些錯誤 AI 容易找到？哪些需要現場經驗或法規知識？</li><li>法規依據：《噪音管制標準》營建工程第二類管制區日間均能音量 67 dB(A)，以及量測時風速不得大於每秒 5 公尺。使用前請確認最新法規。</li><li>計畫、地名、測點與數據全部虛構。為了教學，每段都寫得比真實報告短。</li><li>答案寫在網頁程式裡，不適合當正式考試。</li></ul></details></aside></main>
+<div id="bar"><span id="b2"></span><button id="s2">交卷</button></div>
+<script id="model">
+// [[內容]] 是可圈選的正確內容；[[n:內容]] 是第 n 個錯誤
+const DOC=[
+['h','一、計畫概述'],
+['p','[[本計畫將明禾站前後共 3.2 公里的鐵路高架化，里程自 K12+400 至 K15+600。]][[全線設置高架車站 1 座，施工期間以臨時軌維持列車營運。]][[1:施工期預計 48 個月，自民國 116 年 1 月 1 日至 118 年 12 月 31 日。]]'],
+['h','二、環境現況調查'],
+['p','[[現況噪音於民國 114 年 5 月 14 日（星期三）進行 24 小時連續量測，]][[共設 N1 住宅、N2 國小、N3 安養院等 3 處測點，結果如表 1。]][[2:三處測點中，以 N2 的日間音量最高，為 63.2 dB(A)。]][[各測點均呈現日間高於晚間、晚間高於夜間的趨勢。]]'],
+['t','表 1　現況噪音量測結果　單位：dB(A)',['測點','噪音管制區','距軌道中心','日間','晚間','夜間'],[['N1 住宅','第二類','25 m','63.2','60.1','55.4'],['N2 國小','第二類','60 m','58.4','54.0','49.7'],['N3 安養院','第三類','40 m','61.0','57.5','53.2']]],
+['p','[[量測前後均以聲音校正器檢查，讀值分別為 93.9 dB 與 94.0 dB，差值 0.1 dB。]][[3:量測期間無雨，最大風速為每秒 7.5 公尺，氣象條件符合《噪音管制標準》的量測規定。]]'],
+['h','三、施工噪音預測'],
+['p','[[施工機具視為點音源，以半自由音場公式 Lp ＝ Lw − 20 log r − 8 計算。]][[依此公式，距離加倍時音量約減少 6 dB。]][[最近的敏感點為 N1，與施工機具的距離為 25 公尺，]][[3 部機具同時運轉的預測結果如表 2。]]'],
+['t','表 2　N1 施工噪音預測　單位：dB(A)',['機具','聲功率位準 Lw','距離 r','N1 音量'],[['挖土機','107','25 m','71.0'],['全套管鑽掘機','109','25 m','73.0'],['吊車','105','25 m','69.0'],['3 部同時運轉','','','4:71.0']]],
+['p','[[工區周界設置高 3 公尺的施工隔音圍籬，預估可降低 8 dB(A)。]][[5:N1 位於第二類管制區，依《噪音管制標準》，營建工程日間均能音量不得超過 72 dB(A)。]]'],
+['h','四、營運噪音預測'],
+['p','[[列車長度遠大於評估距離，因此視為線音源，距離加倍時音量約減少 3 dB。]][[目標年每日班次由 120 列增為 240 列，在其他條件不變時，均能音量約增加 3 dB。]][[軌道旁設置高 2.5 公尺的隔音牆，設置前後的預測結果如表 3 與圖 1。]]'],
+['t','表 3　營運階段日間噪音預測　單位：dB(A)',['測點','無隔音牆','有隔音牆','降低量'],[['N1 住宅','66.4','60.2','6.2'],['N2 國小','61.5','56.0','6:6.5'],['N3 安養院','64.0','58.9','5.1']]],
+['g','圖 1　隔音牆設置前後比較',[['N1 住宅','66.4','60.2'],['N2 國小','61.5','56.0'],['N3 安養院','64.0','7:61.9']]],
+['p','[[圖 1 與表 3 顯示，三處測點設置隔音牆後的音量均低於設置前。]][[12:一般而言，音量每降低 3 dB，代表聲音能量約減少 30%。]]'],
+['h','五、營運振動預測'],
+['p','[[為取得場址的地盤特性，於計畫範圍內進行落錘試驗。]][[距落錘 10 公尺與 40 公尺的感測器，訊號抵達時間相差 0.15 秒，推得波速約為每秒 200 公尺。]][[8:預測 N1 建物內的列車振動位準為 64 dB(A)。]][[振動預測採用的車速為每小時 80 公里，與第四章噪音預測相同。]]'],
+['h','六、環境保護對策與結論'],
+['p','[[9:營運階段於軌道旁設置高 1.5 公尺的隔音牆，]][[範圍自 K13+100 至 K13+900，長度 800 公尺。]][[施工期間每月監測噪音與振動 1 次，測點與表 1 相同。]][[10:各項對策的經費與設置時程詳如表 5。]]'],
+['p','[[11:施工噪音經圍籬降低後，N1 的合成音量為 63.0 dB(A)，符合噪音管制標準。]][[實際施工時，仍應依監測結果調整機具配置與作業時段。]]']];
+const ERR=[null,
+['前後不一','工期算不攏','116 年 1 月到 118 年 12 月是 36 個月，不是 48 個月。期間和月數至少有一個寫錯。'],
+['圖文不符','最高的是 N1，不是 N2','表 1 的 63.2 dB(A) 是 N1。N2 只有 58.4 dB(A)，是三處最低。'],
+['量測條件','風速超過規定','量測時風速不得大於每秒 5 公尺。7.5 公尺已經超標，這批數據應該作廢重測。'],
+['計算錯誤','分貝不能取平均','71.0、73.0、69.0 要用能量相加，結果約 76.1 dB(A)。合成音量一定比最吵的那台更大，71.0 比 73.0 還低，一看就不合理。'],
+['法規引用','管制值引用錯類別','第二類管制區的日間管制值是 67 dB(A)。72 dB(A) 是第三類。'],
+['計算錯誤','減法算錯','61.5 − 56.0 ＝ 5.5，不是 6.5。'],
+['圖文不符','圖和表的數字不同','表 3 寫 58.9 dB(A)，圖 1 畫成 61.9 dB(A)。'],
+['單位錯誤','振動不用 dB(A)','A 加權是模擬人耳聽覺，用在噪音。振動位準應標示 dB，並說明基準值與加權方式。'],
+['前後不一','隔音牆高度變矮了','第四章用 2.5 公尺預測，這裡卻寫 1.5 公尺。照這個高度施作，達不到預測的效果。'],
+['前後不一','找不到表 5','報告只有表 1 到表 3，沒有表 5。'],
+['結論錯誤','結論站不住','正確算法是 76.1 − 8 ＝ 68.1 dB(A)，超過第二類日間的 67 dB(A)，所以不符合標準。'],
+['觀念錯誤','降 3 dB 是能量減半','10 的 −0.3 次方約為 0.5，所以能量約減少 50%，不是 30%。']];
+const CH=['一、計畫概述','二、環境現況調查','三、施工噪音預測','四、營運噪音預測','五、營運振動預測','六、環境保護對策與結論'];
+const QZ=[['工期算不攏，加上找不到表 5',0],['分貝加總算錯，加上管制值引用錯類別',1],['隔音牆高度不一，加上圖表數字不同',0]];
+const parse=s=>{const m=/^(\d+):([\s\S]*)$/.exec(s);return m?[+m[1],m[2]]:[0,s]};
+const PROMPT='你是工程報告的審查委員。以下是一份虛構的噪音振動評估報告節錄，裡面藏了一些錯誤。請逐項列出你找到的錯誤，說明在哪一章、錯在哪裡、正確應該是什麼。沒有把握的請註明，不要把正確的內容說成錯誤。\n\n';
+const plain=()=>'明禾車站鐵路高架化工程　噪音振動影響評估報告（節錄）\n'+DOC.map(b=>b[0]=='h'?'\n'+b[1]:b[0]=='p'?b[1].replace(/\[\[(?:\d+:)?([\s\S]*?)\]\]/g,'$1'):b[0]=='t'?b[1]+'\n'+[b[2],...b[3]].map(r=>r.map(c=>parse(c)[1]||'－').join(' | ')).join('\n'):b[1]+'（長條圖標示的數值，單位 dB(A)）\n'+b[2].map(r=>`${r[0]}：無隔音牆 ${r[1]}，有隔音牆 ${parse(r[2])[1]}`).join('\n')).join('\n');
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),paper=$('paper');let hinted=false,over=false,H=[],B=0;
+const sp=s=>{const[n,t]=parse(s);return`<span class="c" role="button" tabindex="0" aria-pressed="false" data-e="${n}">${t}</span>`};
+function chart(b){const W=640,Hh=300,Y=v=>250-(v-40)/30*215;let g='';for(let v=40;v<=70;v+=10)g+=`<line x1="46" x2="630" y1="${Y(v)}" y2="${Y(v)}" stroke="#ccd3d8"/><text x="38" y="${Y(v)+5}" text-anchor="end">${v}</text>`;
+ b[2].forEach((r,i)=>{const x=90+i*190;[r[1],r[2]].forEach((s,j)=>{const[n,t]=parse(s),X=x+j*66;g+=`<g class="c" role="button" tabindex="0" aria-pressed="false" data-e="${n}" aria-label="${r[0]} ${j?'有':'無'}隔音牆 ${t}"><rect x="${X}" y="${Y(+t)}" width="58" height="${250-Y(+t)}" fill="${j?'#4f8fb0':'#9aa7af'}"/><text x="${X+29}" y="${Y(+t)-7}" text-anchor="middle">${t}</text></g>`});g+=`<text x="${x+62}" y="272" text-anchor="middle">${r[0]}</text>`});
+ return`<svg viewBox="0 0 ${W} ${Hh}" role="group" aria-label="${b[1]}">${g}<text x="46" y="18">dB(A)</text><rect x="400" y="284" width="14" height="14" fill="#9aa7af"/><text x="420" y="296">無隔音牆</text><rect x="510" y="284" width="14" height="14" fill="#4f8fb0"/><text x="530" y="296">有隔音牆</text></svg>`}
+function start(){over=false;hinted=false;document.body.classList.remove('done');
+ paper.innerHTML='<h2>明禾車站鐵路高架化工程<br>噪音振動影響評估報告（節錄）</h2><p class="sub" style="text-indent:0">虛構教材，僅供訓練使用</p>'+DOC.map(b=>b[0]=='h'?`<h3>${b[1]}</h3>`:b[0]=='p'?`<p>${b[1].replace(/\[\[([\s\S]*?)\]\]/g,(m,s)=>sp(s))}</p>`:b[0]=='t'?`<p class="cap">${b[1]}</p><div class="tw"><table><thead><tr>${b[2].map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${b[3].map(r=>`<tr>${r.map((c,i)=>`<td>${i&&c?sp(c):c||'－'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:chart(b)+`<p class="cap">${b[1]}</p>`).join('');
+ $('pre').hidden=false;$('post').hidden=true;$('hint').hidden=true;$('s2').textContent='交卷';count()}
+const picks=()=>[...paper.querySelectorAll('.c[aria-pressed=true]')];
+const count=()=>{const n=picks().length;$('big').innerHTML=`${n} <small>處已圈，共 12 個錯誤</small>`;$('b2').textContent=`已圈 ${n} 處／12 個錯誤`};
+const tog=c=>{if(over||!c)return;c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!='true');count()};
+paper.onclick=e=>tog(e.target.closest('.c'));paper.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){const c=e.target.closest('.c');if(c){e.preventDefault();tog(c)}}};
+$('clr').onclick=()=>{picks().forEach(c=>c.setAttribute('aria-pressed',false));count()};
+$('hb').onclick=()=>{hinted=true;let k=-1;const n=CH.map(()=>0);for(const b of DOC){if(b[0]=='h')k++;else n[k]+=(JSON.stringify(b).match(/\[\[\d+:|"\d+:/g)||[]).length}$('hint').innerHTML='<table>'+CH.map((c,i)=>`<tr><td>${c}</td><td>${n[i]} 個</td></tr>`).join('')+'</table>';$('hint').hidden=false};
+const el=n=>paper.querySelector(`[data-e="${n}"]`);
+function submit(){if(over){$('post').scrollIntoView();return}over=true;document.body.classList.add('done');H=[];B=0;
+ paper.querySelectorAll('.c').forEach(c=>{const n=+c.dataset.e,on=c.getAttribute('aria-pressed')=='true';c.setAttribute('tabindex','-1');if(n){c.classList.add(on?'hit':'miss');if(on)H.push(n);if(!c.closest('svg'))c.insertAdjacentHTML('beforeend',`<span class="no">${n}</span>`)}else if(on){c.classList.add('bad');B++}});
+ const s=Math.max(0,Math.round((H.length-B*.5)/12*100));
+ $('score').innerHTML=`<div id="big">${s} <small>分</small></div><p style="margin:4px 0 0">找到 ${H.length}／12 個錯誤，誤圈 ${B} 處${hinted?'，用過提示':''}。${H.length==12&&!B?'完美，可以直接當審查委員了。':H.includes(11)?'你抓到了結論的問題，這是最關鍵的一個。':'最關鍵的第 11 個沒有抓到，先看它的解析。'}</p><p class="note">綠色是找到的，黃色是漏掉的，刪除線是誤圈的。每誤圈 1 處扣半題。</p>`;
+ $('ans').innerHTML=ERR.map((r,i)=>r&&`<li><span class="t ${H.includes(i)?'':'m'}">${H.includes(i)?'找到':'漏掉'}　${r[0]}</span><b>${i}. ${r[1]}</b>${r[2]}<br><button data-go="${i}">看原文</button></li>`).filter(Boolean).join('');
+ $('q').innerHTML=QZ.map((q,i)=>`<button data-q="${i}" style="text-align:left">${q[0]}</button>`).join('');$('qa').textContent='';
+ $('ck').innerHTML='<p style="margin:0"><b>AI 找到哪些？</b></p>'+ERR.map((r,i)=>r&&`<label><input type="checkbox" value="${i}">${i}. ${r[1]}</label>`).filter(Boolean).join('');$('fp').value=0;$('cm').textContent='';$('ta').hidden=true;vs();
+ $('pre').hidden=true;$('post').hidden=false;$('s2').textContent='看解析';$('b2').textContent=`${s} 分，找到 ${H.length}／12`;document.querySelector('aside').scrollTop=0;if(innerWidth<=960)$('post').scrollIntoView()}
+$('sub').onclick=$('s2').onclick=submit;
+$('ans').onclick=e=>{const n=e.target.dataset.go;if(n)el(n).scrollIntoView({block:'center'})};
+$('q').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('qa').textContent=QZ[b.dataset.q][1]?'答對了。正確的合成音量扣掉圍籬是 68.1 dB(A)，管制值是 67 dB(A)，超標 1.1 dB。兩個錯誤一起出現，才會寫成「符合」。':'再想想。哪些數字會直接用來和管制值比較？'};
+function vs(){const a=[...document.querySelectorAll('#ck input:checked')].map(c=>+c.value),f=Math.max(0,+$('fp').value||0);$('v1').textContent=H.length+' 個';$('v1b').textContent=`誤判 ${B} 處`;$('v2').textContent=a.length+' 個';$('v2b').textContent=`誤判 ${f} 處`;
+ const o=H.filter(n=>!a.includes(n)),u=a.filter(n=>!H.includes(n)),z=new Set([...a,...H]).size;$('vm').textContent=a.length?`只有你找到：${o.length?o.join('、'):'無'}。只有 AI 找到：${u.length?u.join('、'):'無'}。你和 AI 合作共找到 ${z}／12 個。`:''}
+$('ck').onchange=vs;$('fp').oninput=vs;
+$('cp').onclick=async()=>{const t=PROMPT+plain();try{await navigator.clipboard.writeText(t);$('cm').textContent='已複製，請貼到你的 AI 對話框。'}catch{$('ta').hidden=false;$('ta').value=t;$('ta').select();$('cm').textContent='瀏覽器不允許自動複製，請手動複製下面的文字。'}};
+$('re').onclick=()=>{start();scrollTo(0,0)};
+start();
+}
+</script>
+</body>
+</html>
