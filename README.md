@@ -1,4 +1,4 @@
-# 台灣貴的噪音振動遊戲室
+# 台灣貴的聲學遊戲室
 
 線上使用：https://taiwankwei.github.io/acoustic-playroom/
 
